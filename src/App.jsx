@@ -1,25 +1,25 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-
-
-import Dashboard from "./pages/Dashboard";
-import Attendance from "./pages/Attendance";
-import Timetable from "./pages/Timetable";
-import StudyPlanner from "./pages/StudyPlanner";
-import Events from "./pages/Events";
-import Profile from "./pages/Profile";
-
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminEvents from "./pages/AdminEvents";
 
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 import "./admin.css";
-import EducationalPosts from "./pages/EducationalPosts";
+
+// Lazy load pages so each page bundle is only downloaded when visited
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const EducationalPosts = lazy(() => import("./pages/EducationalPosts"));
+const Attendance = lazy(() => import("./pages/Attendance"));
+const Timetable = lazy(() => import("./pages/Timetable"));
+const StudyPlanner = lazy(() => import("./pages/StudyPlanner"));
+const Events = lazy(() => import("./pages/Events"));
+const Profile = lazy(() => import("./pages/Profile"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminEvents = lazy(() => import("./pages/AdminEvents"));
 
 function Layout() {
   return (
@@ -28,7 +28,16 @@ function Layout() {
       <Sidebar />
 
       <main className="main-content">
-        <Routes>
+        <Suspense
+          fallback={
+            <div className="page-container">
+              <div className="page-card">
+                <p>Loading page...</p>
+              </div>
+            </div>
+          }
+        >
+          <Routes>
           {/* Student-only pages */}
           <Route
             path="/dashboard"
@@ -119,7 +128,8 @@ function Layout() {
               </div>
             }
           />
-        </Routes>
+          </Routes>
+        </Suspense>
       </main>
     </div>
   );
